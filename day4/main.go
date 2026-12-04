@@ -13,28 +13,48 @@ import (
 // ??b?????
 // ???
 
-func fewInst(rawSlices []string) string {
+func fewInst(rawSlices []string) int {
+	totalLength := 0
+
 	for _, code := range rawSlices {
-		fmt.Println(code)
-		pattern := ""
+		pattern := []byte{}
 		j := 0
 		for i := 0; i < len(code); i++ {
-			if len(pattern) == 0 || code[i] != pattern[j] {
-				pattern = code[0:i+1]
+			if len(pattern) == 0 {
+				pattern = append(pattern, code[0])
 				j = 0
-			} else if j == len(pattern)-1 {
+			} else if code[i] == '?' {
+				if j == len(pattern)-1 {
+					j = 0
+				} else {
+					j++
+				}
+			} else if pattern[j] == '?' {
+				pattern[j] = code[i]
+				if j == len(pattern)-1 {
+					j = 0
+				} else {
+					j++
+				}
+			} else if code[i] != pattern[j] {
+				pattern = []byte(code[0 : len(pattern)+1])
 				j = 0
+				i = -1
 			} else {
-				j++
+				if j == len(pattern)-1 {
+					j = 0
+				} else {
+					j++
+				}
 			}
 		}
-		fmt.Println(pattern)
+		totalLength += len(pattern)
 	}
-	return "end"
+	return totalLength
 }
 
 func main() {
-	input, err := os.ReadFile("input2.txt")
+	input, err := os.ReadFile("input.txt")
 	if err != nil {
 		panic(err)
 	}
