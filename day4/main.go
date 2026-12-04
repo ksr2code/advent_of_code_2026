@@ -49,6 +49,7 @@ func fewInst(rawSlices []string) int {
 			}
 		}
 		totalLength += len(pattern)
+		// fmt.Println(string(pattern))
 	}
 	return totalLength
 }
@@ -59,6 +60,9 @@ func main() {
 		panic(err)
 	}
 	rawSlices := strings.Fields(string(input))
+	oneLine := strings.Join(rawSlices, "")
+	// fmt.Println(oneLine)
 
 	fmt.Println(fewInst(rawSlices))
+	fmt.Println(fewInst([]string{oneLine}))
 }
