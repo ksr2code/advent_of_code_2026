@@ -87,6 +87,36 @@ func combOfThree(buttons []string) int {
 	return result
 }
 
+func limitedDigit(buttons []string, limit int) int {
+	result := 0
+	uniqueResults := make(map[string]struct{})
+	var explore func(curr string)
+	explore = func(curr string) {
+		if len(curr) > limit {
+			return
+		}
+		if _, ok := uniqueResults[curr]; ok {
+			return
+		}
+		uniqueResults[curr] = struct{}{}
+		for _, b := range buttons {
+			explore(doOp(curr, b))
+		}
+	}
+
+	explore("0")
+
+	for k := range uniqueResults {
+		num, err := strconv.Atoi(k)
+		if err != nil {
+			panic(err)
+		}
+		result += num
+	}
+
+	return result
+}
+
 func main() {
 	input, err := os.ReadFile("input.txt")
 	if err != nil {
@@ -99,4 +129,5 @@ func main() {
 	}
 	// fmt.Println(buttons)
 	fmt.Println(combOfThree(buttons))
+	fmt.Println(limitedDigit(buttons, 4))
 }
