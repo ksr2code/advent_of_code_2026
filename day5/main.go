@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"os"
 	"strconv"
 	"strings"
 )
@@ -60,9 +61,42 @@ func doOp(num string, s string) string {
 	return result
 }
 
+func combOfThree(buttons []string) int {
+	result := 0
+	opResults := make([]string, 0)
+	for _, b1 := range buttons {
+		for _, b2 := range buttons {
+			for _, b3 := range buttons {
+				result := doOp(doOp(doOp("0", b1), b2), b3)
+				opResults = append(opResults, result)
+			}
+		}
+	}
+	uniqueResults := make(map[string]struct{})
+	for _, res := range opResults {
+		uniqueResults[res] = struct{}{}
+	}
+	for k := range uniqueResults {
+		num, err := strconv.Atoi(k)
+		if err != nil {
+			panic(err)
+		}
+		result += num
+	}
+	// fmt.Println(uniqueResults)
+	return result
+}
+
 func main() {
-	fmt.Println(doOp("0", "9"))
-	fmt.Println(doOp("9", "9"))
-	fmt.Println(doOp("808", "8->1"))
-	fmt.Println(doOp("0", "0->8"))
+	input, err := os.ReadFile("input.txt")
+	if err != nil {
+		panic(err)
+	}
+	rawStrings := strings.Fields(string(input))
+	buttons := make([]string, len(rawStrings))
+	for i, b := range rawStrings {
+		buttons[i] = strings.Trim(b, "[]")
+	}
+	// fmt.Println(buttons)
+	fmt.Println(combOfThree(buttons))
 }
