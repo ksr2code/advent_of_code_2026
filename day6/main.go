@@ -106,69 +106,74 @@ func isValid(
 	return true
 }
 
-func assignCoords(nodes map[int][]int, c1, c2, c3 Coord) map[int]Coord {
-	bySig := make(map[[3]int][]int)
-	candidates := make(map[[3]int][]Coord)
-	coords := make(map[int]Coord)
-
+func candidatesByNode(nodes map[int][]int, c1, c2, c3 Coord) map[int][]Coord {
 	d1 := bfsFrom(1, nodes)
 	d2 := bfsFrom(2, nodes)
 	d3 := bfsFrom(3, nodes)
+
+	bySig := make(map[[3]int][]int)
+	maxDist := 0
 	for id := range nodes {
 		sig := [3]int{d1[id], d2[id], d3[id]}
 		bySig[sig] = append(bySig[sig], id)
-	}
-
-	maxDist := 0
-	for _, dist := range d1 {
-		if dist > maxDist {
-			maxDist = dist
+		if d1[id] > maxDist {
+			maxDist = d1[id]
 		}
 	}
 
+	candidates := make(map[int][]Coord)
 	for x := c1.X - maxDist; x <= c1.X+maxDist; x++ {
 		for y := c1.Y - maxDist; y <= c1.Y+maxDist; y++ {
-			m1 := abs(x-c1.X) + abs(y-c1.Y)
-			m2 := abs(x-c2.X) + abs(y-c2.Y)
-			m3 := abs(x-c3.X) + abs(y-c3.Y)
+			sig := [3]int{
+				abs(x-c1.X) + abs(y-c1.Y),
+				abs(x-c2.X) + abs(y-c2.Y),
+				abs(x-c3.X) + abs(y-c3.Y),
+			}
+			for _, id := range bySig[sig] {
+				candidates[id] = append(candidates[id], Coord{x, y})
+			}
+		}
+	}
+	return candidates
+}
 
-			sig := [3]int{m1, m2, m3}
-			if _, ok := bySig[sig]; ok {
-				candidates[sig] = append(candidates[sig], Coord{x, y})
+func assignCoords(nodes map[int][]int, c1, c2, c3 Coord) map[int]Coord {
+	candidates := candidatesByNode(nodes, c1, c2, c3)
+	coords := make(map[int]Coord)
+	owner := make(map[Coord]int)
+
+	place := func(id int, c Coord) {
+		coords[id] = c
+		owner[c] = id
+		delete(candidates, id)
+	}
+
+	for progress := true; progress && len(coords) < len(nodes); {
+		progress = false
+		for id, cands := range candidates {
+			keep := cands[:0]
+			for _, cell := range cands {
+				if _, taken := owner[cell]; !taken && isValid(id, cell, nodes, coords) {
+					keep = append(keep, cell)
+				}
+			}
+			candidates[id] = keep
+			if len(keep) == 1 {
+				place(id, keep[0])
+				progress = true
 			}
 		}
 	}
 
-	for sig, ids := range bySig {
-		if len(ids) == 1 {
-			coords[ids[0]] = candidates[sig][0]
-		}
+	if len(coords) < len(nodes) {
+		panic(
+			fmt.Sprintf(
+				"assignCoords: stuck with %d of %d nodes placed",
+				len(coords),
+				len(nodes),
+			),
+		)
 	}
-
-	for len(coords) < len(nodes) {
-		for sig, ids := range bySig {
-			if len(ids) < 2 {
-				continue
-			}
-			if _, alreadyPlaced := coords[ids[0]]; alreadyPlaced {
-				continue
-			}
-
-			cands := candidates[sig]
-
-			fit0 := isValid(ids[0], cands[0], nodes, coords)
-			fit1 := isValid(ids[0], cands[1], nodes, coords)
-
-			if fit0 && !fit1 {
-				coords[ids[0]] = cands[0]
-				coords[ids[1]] = cands[1]
-			} else if fit1 && !fit0 {
-				coords[ids[0]] = cands[1]
-				coords[ids[1]] = cands[0]
-			}
-		}
-	}
-
 	return coords
 }
 
