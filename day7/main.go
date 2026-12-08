@@ -96,13 +96,21 @@ func findCoord(target string, rawStrings []string) (Coord, bool) {
 }
 
 func main() {
+	var target string
+
 	input, err := os.ReadFile("input.txt")
 	if err != nil {
 		panic(err)
 	}
 	input = []byte(strings.TrimSuffix(string(input), "\n"))
 	rawStrings := strings.Split(string(input), "\n")
-	coord, ok := findCoord("SHOVEL", rawStrings)
+
+	fmt.Println("Enter search target:")
+	if _, err := fmt.Scanln(&target); err != nil {
+		panic(err)
+	}
+
+	coord, ok := findCoord(target, rawStrings)
 	if !ok {
 		fmt.Println("not found!")
 	}
